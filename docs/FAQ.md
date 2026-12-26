@@ -27,3 +27,29 @@ Explore IEEE power distribution and optimal power flow tools at https://www.matl
 
 ---
 
+### Q: How to add Distributed Generation (DG) sizing and voltage constraints in MATPOWER OPF?
+
+**Verified Technical Solution:**
+
+Integrating solar PV or wind DG units on the IEEE 33-bus radial feeder improves voltage profiles and cuts active power losses ($I^2 R$):
+
+1. **Adding a DG Unit as a Generator Row:**
+   Append a row to `mpc.gen` and `mpc.gencost` at the target bus (e.g., bus 18) with reactive limits:
+   ```matlab
+   mpc = loadcase('case33bw');
+   new_gen = [18, 0, 0, 0.5, -0.5, 1.0, 100, 1, 2.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+   mpc.gen = [mpc.gen; new_gen];
+   mpc.gencost = [mpc.gencost; 2, 0, 0, 3, 0, 20, 0];
+   res = runopf(mpc);
+   ```
+
+2. **Enforcing Strict Voltage Limits:**
+   Tighten `mpc.bus(:, 12)` (`Vmax = 1.05`) and `mpc.bus(:, 13)` (`Vmin = 0.95`) before running `runopf()`.
+
+3. **Loss Calculation Check:**
+   Compute total real losses with `sum(real(get_losses(res)))` and compare against the base case without DG.
+
+Explore power flow and distribution optimization models at https://www.matlabsolutions.com/projects/power-systems.php.
+
+---
+
